@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GraceSalon - Admin Dashboard</title>
+  <style>
+    :root {
+      --bg: #fffafc;
+      --pink: #e75480;
+      --deep: #9d4edd;
+      --light-pink: #fce4ec;
+      --dark-pink: #d81b60;
+      --purple: #7e57c2;
+      --white: #ffffff;
+      --gray-light: #f8f9fa;
+      --gray-medium: #e9ecef;
+      --gray-dark: #495057;
+      --text: #333333;
+      --success: #d4edda;
+      --success-border: #c3e6cb;
+      --success-text: #155724;
+    }
+
+    /* Base Styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background-color: var(--bg);
+    }
+
+    /* Header Styles */
+    .header {
+      background: linear-gradient(135deg, var(--pink) 0%, var(--deep) 100%);
+      color: var(--white);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .brand {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .header nav {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .header nav a {
+      color: var(--white);
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      transition: background-color 0.3s;
+    }
+
+    .header nav a:hover {
+      background-color: rgba(255,255,255,0.2);
+    }
+
+    /* Button Styles */
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--pink) 0%, var(--deep) 100%);
+      color: var(--white);
+    }
+
+    .btn.secondary {
+      background: var(--purple);
+      color: var(--white);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    /* Main Container */
+    .admin-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      padding: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 768px) {
+      .admin-container {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+      }
+    }
+
+    /* Card Styles */
+    .admin-card {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      border: 1px solid var(--gray-medium);
+    }
+
+    .admin-title {
+      color: var(--gray-dark);
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+      border-bottom: 2px solid var(--pink);
+      padding-bottom: 0.5rem;
+    }
+
+    /* Form Styles */
+    .admin-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-label {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--gray-dark);
+    }
+
+    input, textarea {
+      padding: 0.75rem;
+      border: 2px solid var(--gray-medium);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+      background: var(--white);
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(231, 84, 128, 0.1);
+    }
+
+    /* Hide number input arrows with cross-browser compatibility */
+    input[type=number]::-webkit-outer-spin-button,
+    input[type=number]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type=number] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    /* Image Preview */
+    .image-preview {
+      max-width: 200px;
+      max-height: 200px;
+      margin-top: 1rem;
+      border-radius: 8px;
+      display: none;
+      border: 2px solid var(--gray-medium);
+    }
+
+    /* Status Message */
+    .status-message {
+      background: var(--success);
+      color: var(--success-text);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      display: none;
+      border: 1px solid var(--success-border);
+    }
+
+    /* Booking Cards */
+    .booking-card {
+      background: var(--light-pink);
+      border: 1px solid var(--gray-medium);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      transition: transform 0.2s;
+    }
+
+    .booking-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .booking-card h4 {
+      color: var(--gray-dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .booking-card p {
+      margin-bottom: 0.5rem;
+      color: var(--gray-dark);
+    }
+
+    .status-btn, .chat-btn {
+      padding: 0.5rem 1rem;
+      margin-right: 0.5rem;
+      margin-top: 0.5rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      color: var(--white);
+    }
+
+    .status-btn {
+      background: var(--pink);
+    }
+
+    .status-btn:hover {
+      background: var(--dark-pink);
+    }
+
+    .status-btn[data-action="reject"] {
+      background: var(--purple);
+    }
+
+    .status-btn[data-action="reject"]:hover {
+      background: var(--deep);
+    }
+
+    .chat-btn {
+      background: var(--deep);
+    }
+
+    .chat-btn:hover {
+      background: var(--purple);
+    }
+
+    /* Chat Popup */
+    .chat-popup {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      width: 350px;
+      background: var(--white);
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      padding: 1.5rem;
+      display: none;
+      z-index: 1000;
+      border: 1px solid var(--gray-medium);
+    }
+
+    .chat-popup h4 {
+      margin-bottom: 1rem;
+      color: var(--gray-dark);
+      text-align: center;
+    }
+
+    .chat-messages {
+      height: 200px;
+      overflow-y: auto;
+      border: 1px solid var(--gray-medium);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      background: var(--gray-light);
+    }
+
+    .chat-message {
+      padding: 0.5rem 1rem;
+      margin-bottom: 0.5rem;
+      border-radius: 18px;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+
+    .chat-message.self {
+      background: linear-gradient(135deg, var(--pink) 0%, var(--deep) 100%);
+      color: var(--white);
+      margin-left: auto;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-message.other {
+      background: var(--gray-medium);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    /* File input styling */
+    input[type="file"] {
+      padding: 0.5rem;
+      border: 2px dashed var(--gray-medium);
+      background: var(--gray-light);
+    }
+
+    input[type="file"]:hover {
+      border-color: var(--pink);
+      background: var(--light-pink);
+    }
+  </style>
+</head>
+
+<body>
+  <header class="header">
+    <div class="brand">GraceSalon Admin</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="adminServices.html">Services Management</a>
+   
+      <button id="logout-btn" class="btn secondary">Logout</button>
+    </nav>
+  </header>
+
+  <main class="admin-container">
+    <!-- Add Service Form -->
+    <div class="admin-card">
+      <h2 class="admin-title">Add New Service</h2>
+      <form id="serviceForm" class="admin-form">
+        <div class="form-group">
+          <label for="serviceName" class="form-label">Service Name</label>
+          <input id="serviceName" type="text" placeholder="Enter service name" required />
+        </div>
+        
+        <div class="form-group">
+          <label for="serviceDesc" class="form-label">Description</label>
+          <textarea id="serviceDesc" rows="3" placeholder="Enter service description" required></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label for="servicePrice" class="form-label">Price</label>
+          <input id="servicePrice" type="number" min="0" placeholder="Enter price in Rands" required />
+        </div>
+        
+        <div class="form-group">
+          <label for="serviceDuration" class="form-label">Duration</label>
+          <input id="serviceDuration" type="number" min="1" placeholder="Enter duration in minutes" required />
+        </div>
+        
+        <div class="form-group">
+          <label for="serviceImageFile" class="form-label">Service Image</label>
+          <input id="serviceImageFile" type="file" accept="image/*" />
+          <img id="preview" class="image-preview" alt="Image preview"/>
+          <input id="serviceImage" type="hidden" />
+        </div>
+
+        <button type="submit" class="btn secondary">Add Service</button>
+      </form>
+      <p id="status" class="status-message">
+        Service added successfully!
+      </p>
+    </div>
+
+    <!-- Manage Bookings -->
+    <div class="admin-card">
+      <h2 class="admin-title">Manage Bookings</h2>
+      <div id="adminBookings"><p>Loading bookings...</p></div>
+    </div>
+  </main>
+
+  <!-- Chat Popup -->
+  <div class="chat-popup">
+    <h4 id="chatTitle">Chat</h4>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="form-group">
+      <input type="text" id="chatInput" placeholder="Type your message here..." />
+    </div>
+    <button id="sendBtn" class="btn primary">Send Message</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getDatabase, ref, get, update, onChildAdded, push } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDP6neGbllZQeCaY6jdZO4t6FkBNuoVm9s",
+      authDomain: "gracesalonfast.firebaseapp.com",
+      databaseURL: "https://gracesalonfast-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "gracesalonfast",
+      storageBucket: "gracesalonfast.firebasestorage.app",
+      messagingSenderId: "243236814609",
+      appId: "1:243236814609:web:541bf9b77341c44e1316b0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const ImgBBApiKey = "155356379f132fde0320258ca27ff5e4";
+
+    const adminBookings = document.getElementById("adminBookings");
+    const serviceForm = document.getElementById("serviceForm");
+    const imageInput = document.getElementById("serviceImageFile");
+    const preview = document.getElementById("preview");
+    const hiddenUrl = document.getElementById("serviceImage");
+    const statusMsg = document.getElementById("status");
+    const chatBox = document.querySelector(".chat-popup");
+    const chatMessages = document.getElementById("chatMessages");
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    let currentBookingId = null;
+    let currentUser = null;
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      signOut(auth).then(() => window.location.href = "login.html");
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+      currentUser = user;
+      loadBookings();
+    });
+
+    // Upload to ImgBB
+    imageInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = "block";
+
+      const formData = new FormData();
+      formData.append("image", file);
+
+      try {
+        const res = await fetch(`https://api.imgbb.com/1/upload?key=${ImgBBApiKey}`, {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+        if (data.success) {
+          hiddenUrl.value = data.data.url;
+          alert("Image uploaded successfully!");
+        } else {
+          alert("Image upload failed.");
+        }
+      } catch (err) {
+        alert("Upload error: " + err.message);
+      }
+    });
+
+    // Add new service
+    serviceForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("serviceName").value.trim();
+      const desc = document.getElementById("serviceDesc").value.trim();
+      const price = document.getElementById("servicePrice").value;
+      const duration = document.getElementById("serviceDuration").value;
+      const imageUrl = hiddenUrl.value;
+
+      if (!name || !desc || !price || !duration) {
+        alert("Please fill all fields!");
+        return;
+      }
+
+      const newService = {
+        Name: name,
+        Description: desc,
+        Price: parseFloat(price),
+        DurationInMinutes: parseInt(duration),
+        ImageUrl: imageUrl || ""
+      };
+
+      try {
+        const servicesRef = ref(db, "services");
+        await push(servicesRef, newService);
+        statusMsg.style.display = "block";
+        setTimeout(() => (statusMsg.style.display = "none"), 3000);
+        serviceForm.reset();
+        preview.style.display = "none";
+      } catch (err) {
+        alert("Error adding service: " + err.message);
+      }
+    });
+
+    // Load bookings
+    async function loadBookings() {
+      adminBookings.innerHTML = "<p>Loading bookings...</p>";
+      const snapshot = await get(ref(db, "bookings"));
+      adminBookings.innerHTML = "";
+
+      if (!snapshot.exists()) {
+        adminBookings.innerHTML = "<p>No bookings found.</p>";
+        return;
+      }
+
+      snapshot.forEach((child) => {
+        const b = child.val();
+        const id = child.key;
+        const div = document.createElement("div");
+        div.className = "booking-card";
+        div.innerHTML = `
+          <h4>User: ${b.CustomerName || "Unknown"}</h4>
+          <p>Service: ${b.ServiceName}</p>
+          <p>Date: ${b.FormattedDate || new Date(b.AppointmentDate).toLocaleString()}</p>
+          <p>Status: <strong>${b.Status}</strong></p>
+          <button class="status-btn" data-action="accept" data-id="${id}">Accept</button>
+          <button class="status-btn" data-action="reject" data-id="${id}">Reject</button>
+          <button class="chat-btn" data-id="${id}">Chat</button>
+        `;
+        adminBookings.appendChild(div);
+      });
+
+      // Add event listeners
+      document.querySelectorAll(".status-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const action = e.target.dataset.action;
+          const bookingId = e.target.dataset.id;
+          updateStatus(bookingId, action === 'accept' ? 'Accepted' : 'Rejected');
+        });
+      });
+
+      document.querySelectorAll(".chat-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => openChat(e.target.dataset.id));
+      });
+    }
+
+    async function updateStatus(bookingId, status) {
+      await update(ref(db, `bookings/${bookingId}`), { Status: status });
+      alert(`Booking ${status}`);
+      loadBookings();
+    }
+
+    function openChat(bookingId) {
+      currentBookingId = bookingId;
+      chatBox.style.display = "block";
+      chatMessages.innerHTML = "";
+      const chatRef = ref(db, `bookings/${bookingId}/messages`);
+
+      onChildAdded(chatRef, (snapshot) => {
+        const msg = snapshot.val();
+        const div = document.createElement("div");
+        div.className = `chat-message ${msg.SenderId === currentUser.uid ? "self" : "other"}`;
+        div.textContent = msg.Text;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      });
+    }
+
+    sendBtn.addEventListener("click", async () => {
+      const text = chatInput.value.trim();
+      if (!text || !currentBookingId) return;
+      await push(ref(db, `bookings/${currentBookingId}/messages`), {
+        SenderId: currentUser.uid,
+        SenderName: "Admin",
+        Text: text,
+        Timestamp: new Date().toISOString()
+      });
+      chatInput.value = "";
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!chatBox.contains(e.target) && !e.target.classList.contains("chat-btn")) {
+        chatBox.style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>

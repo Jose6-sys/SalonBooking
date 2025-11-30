@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bookings - GraceSalon</title>
+  <style>
+    :root {
+      --primary: #e75480;
+      --secondary: #9d4edd;
+      --accent: #e75480;
+      --light-bg: #fffafc;
+      --white: #ffffff;
+      --gray-light: #f8f9fa;
+      --gray-medium: #e9ecef;
+      --gray-dark: #495057;
+      --text: #333333;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background-color: var(--light-bg);
+    }
+
+    /* Header Styles */
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: var(--white);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .brand {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .header nav {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .header nav a {
+      color: var(--white);
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      transition: background-color 0.3s;
+    }
+
+    .header nav a:hover {
+      background-color: rgba(255,255,255,0.2);
+    }
+
+    /* Button Styles */
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: var(--white);
+    }
+
+    .btn.secondary {
+      background: var(--secondary);
+      color: var(--white);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* Page Title */
+    .page-title {
+      color: var(--accent);
+      margin-bottom: 1rem;
+      font-size: 1.8rem;
+    }
+
+    /* Booking Grid */
+    .booking-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    /* Booking Card */
+    .booking {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      border: 1px solid var(--gray-medium);
+      transition: transform 0.2s;
+    }
+
+    .booking:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(0,0,0,0.12);
+    }
+
+    .booking h3 {
+      color: var(--gray-dark);
+      margin-bottom: 0.5rem;
+      font-size: 1.3rem;
+    }
+
+    .booking p {
+      margin-bottom: 0.5rem;
+      color: var(--gray-dark);
+    }
+
+    .chat-btn {
+      margin-top: 0.8rem;
+      width: 100%;
+    }
+
+    /* Chat Popup */
+    .chat-popup {
+      display: none;
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      width: 400px;
+      background: var(--white);
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      padding: 1rem;
+      z-index: 9999;
+      max-height: 500px;
+      flex-direction: column;
+      border: 1px solid var(--gray-medium);
+    }
+
+    .chat-popup h4 {
+      margin: 0 0 0.5rem 0;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      border: 1px solid var(--gray-medium);
+      border-radius: 8px;
+      padding: 0.75rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+      background: var(--gray-light);
+      height: 300px;
+    }
+
+    .chat-message {
+      margin-bottom: 0.5rem;
+      padding: 0.5rem;
+      border-radius: 8px;
+      word-wrap: break-word;
+    }
+
+    .chat-message.self {
+      text-align: right;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      margin-left: 20%;
+    }
+
+    .chat-message.other {
+      text-align: left;
+      color: var(--text);
+      background: var(--gray-medium);
+      margin-right: 20%;
+    }
+
+    .chat-input {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--gray-medium);
+      margin-bottom: 0.5rem;
+    }
+
+    .send-btn {
+      margin-top: 0.5rem;
+      width: 100%;
+    }
+
+    /* Logout Button Spacing */
+    .logout-btn {
+      margin-left: 0.75rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+      
+      .booking-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .chat-popup {
+        width: 90%;
+        right: 5%;
+        bottom: 20px;
+      }
+      
+      .header {
+        padding: 1rem;
+        flex-direction: column;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="header">
+    <div class="brand">GraceSalon</div>
+    <nav>
+      <a href="services.html">Services</a>
+      <button id="logout-btn" class="btn secondary logout-btn">Logout</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2 class="page-title">My Bookings</h2>
+    <section class="booking-grid" id="bookings">
+      <p>Loading your bookings...</p>
+    </section>
+  </main>
+
+  <!-- Chat Popup -->
+  <div class="chat-popup" id="chatBox">
+    <h4 id="chatTitle">Chat</h4>
+    <div class="chat-messages" id="chatMessages"></div>
+    <input type="text" id="chatInput" class="chat-input" placeholder="Type message..." />
+    <button id="sendBtn" class="btn primary send-btn">Send</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getDatabase, ref, get, push, onChildAdded } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDP6neGbllZQeCaY6jdZO4t6FkBNuoVm9s",
+      authDomain: "gracesalonfast.firebaseapp.com",
+      databaseURL: "https://gracesalonfast-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "gracesalonfast",
+      storageBucket: "gracesalonfast.firebasestorage.app",
+      messagingSenderId: "243236814609",
+      appId: "1:243236814609:web:541bf9b77341c44e1316b0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const bookingsContainer = document.getElementById("bookings");
+    const chatBox = document.getElementById("chatBox");
+    const chatMessages = document.getElementById("chatMessages");
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    let currentUser, currentBookingId;
+
+    // Logout
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      signOut(auth).then(() => (window.location.href = "login.html"));
+    });
+
+    // Auth & load bookings
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+      currentUser = user;
+      loadBookings();
+    });
+
+    async function loadBookings() {
+      const snapshot = await get(ref(db, "bookings"));
+      bookingsContainer.innerHTML = "";
+
+      if (!snapshot.exists()) {
+        bookingsContainer.innerHTML = "<p>No bookings found.</p>";
+        return;
+      }
+
+      const allBookings = snapshot.val();
+      const userBookings = Object.entries(allBookings).filter(([id, b]) => b.UserId === currentUser.uid);
+
+      if (userBookings.length === 0) {
+        bookingsContainer.innerHTML = "<p>No bookings found.</p>";
+        return;
+      }
+
+      userBookings.forEach(([id, b]) => {
+        const card = document.createElement("article");
+        card.className = "booking";
+        card.innerHTML = `
+          <h3>${b.ServiceName || "Service"}</h3>
+          <p>Status: ${b.Status || "Pending"}</p>
+          <p>Date: ${b.FormattedDate || "N/A"}</p>
+          <button class="btn secondary chat-btn" data-id="${id}">💬 Chat</button>
+        `;
+        bookingsContainer.appendChild(card);
+      });
+
+      document.querySelectorAll(".chat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openChat(btn.dataset.id));
+      });
+    }
+
+    function openChat(bookingId) {
+      currentBookingId = bookingId;
+      chatBox.style.display = "flex";
+      chatMessages.innerHTML = "";
+      document.getElementById("chatTitle").textContent = "Chat for Booking";
+      
+      const chatRef = ref(db, `bookings/${bookingId}/messages`);
+
+      onChildAdded(chatRef, (snapshot) => {
+        const msg = snapshot.val();
+        const div = document.createElement("div");
+        div.className = `chat-message ${msg.SenderId === currentUser.uid ? "self" : "other"}`;
+        div.textContent = msg.Text;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      });
+    }
+
+    // Send Message
+    sendBtn.addEventListener("click", async () => {
+      const text = chatInput.value.trim();
+      if (!text) return;
+
+      const msgRef = ref(db, `bookings/${currentBookingId}/messages`);
+      await push(msgRef, {
+        SenderId: currentUser.uid,
+        SenderName: currentUser.displayName || "Customer",
+        Text: text,
+        Timestamp: new Date().toISOString(),
+      });
+
+      chatInput.value = "";
+    });
+
+    // Hide chat if clicked outside
+    document.addEventListener("click", (e) => {
+      if (!chatBox.contains(e.target) && !e.target.classList.contains("chat-btn")) {
+        chatBox.style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>

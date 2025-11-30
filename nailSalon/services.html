@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GraceSalon - Services</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+  <script>
+  // Prevent homepage redirect when coming from other pages
+  sessionStorage.setItem('comingFromOtherPage', 'true');
+  
+  // Clear this flag after a short time
+  setTimeout(() => {
+    sessionStorage.removeItem('comingFromOtherPage');
+  }, 1000);
+</script>
+
+  <header class="header">
+    <div class="brand">GraceSalon</div>
+    <nav>
+
+      <a href="mybooking.html">My Bookings</a>
+      <a href="index.html">Home</a>
+      <button id="logout-btn" class="btn secondary">Logout</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Our Services</h1>
+    <section id="services" class="service-grid">
+      <p>Loading services...</p>
+    </section>
+  </main>
+
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+  import { getDatabase, ref, get, remove } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDP6neGbllZQeCaY6jdZO4t6FkBNuoVm9s",
+    authDomain: "gracesalonfast.firebaseapp.com",
+    databaseURL: "https://gracesalonfast-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "gracesalonfast",
+    storageBucket: "gracesalonfast.firebasestorage.app",
+    messagingSenderId: "243236814609",
+    appId: "1:243236814609:web:541bf9b77341c44e1316b0"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  const servicesContainer = document.getElementById("services");
+  const logoutBtn = document.getElementById("logout-btn");
+
+  let currentUser = null;
+  let isAdmin = false;
+  let authChecked = false;
+
+  // ✅ Load services immediately
+  loadServices();
+
+  // 🧭 Improved auth state handling
+  onAuthStateChanged(auth, async (user) => {
+    console.log("Auth state changed:", user ? "User logged in" : "No user");
+    currentUser = user;
+    authChecked = true;
+
+    if (user) {
+      try {
+        const adminSnap = await get(ref(db, `admins/${user.uid}`));
+        isAdmin = adminSnap.exists() && adminSnap.val() === true;
+        console.log("User is admin:", isAdmin);
+        
+        logoutBtn.style.display = "inline-block";
+        
+        // Update navigation based on user role
+        updateNavigation();
+      } catch (err) {
+        console.error("Error checking admin status:", err);
+        isAdmin = false;
+      }
+    } else {
+      isAdmin = false;
+      logoutBtn.style.display = "none";
+      updateNavigation();
+    }
+
+    // Re-render services with correct buttons
+    loadServices();
+  });
+
+  // Update navigation links based on auth state
+  function updateNavigation() {
+    const nav = document.querySelector('.header nav');
+    
+    // Clear existing navigation except logout
+    const existingLinks = nav.querySelectorAll('a:not(#logout-btn)');
+    existingLinks.forEach(link => link.remove());
+    
+    // Add appropriate links
+    if (currentUser) {
+      if (isAdmin) {
+        // Admin navigation
+        nav.insertAdjacentHTML('afterbegin', 
+          '<a href="adminB.html">Admin Dashboard</a>' +
+          '<a href="adminServices.html">Manage Services</a>' +
+          '<a href="index.html">Home</a>'
+        );
+      } else {
+        // Regular user navigation
+        nav.insertAdjacentHTML('afterbegin',
+          '<a href="mybooking.html">My Bookings</a>' +
+          '<a href="index.html">Home</a>'
+        );
+      }
+    } else {
+      // Not logged in
+      nav.insertAdjacentHTML('afterbegin',
+        '<a href="login.html">Login</a>' +
+        '<a href="register.html">Register</a>' +
+        '<a href="index.html">Home</a>'
+      );
+    }
+  }
+
+  logoutBtn.addEventListener("click", () => {
+    signOut(auth).then(() => {
+      console.log("User signed out");
+      window.location.href = "login.html";
+    });
+  });
+
+  // ✅ Load services from Firebase
+  async function loadServices() {
+    try {
+      const snapshot = await get(ref(db, "services"));
+      servicesContainer.innerHTML = "";
+
+      if (!snapshot.exists()) {
+        servicesContainer.innerHTML = "<p>No services found.</p>";
+        return;
+      }
+
+      const services = snapshot.val();
+      Object.entries(services).forEach(([id, s]) => {
+        const name = s.Name || s.name || "Unnamed Service";
+        const description = s.Description || s.description || "No description.";
+        const price = s.Price || s.price || 0;
+        const image = s.ImageUrl || s.imageUrl || "assets/default.jpg";
+        const duration = s.DurationInMinutes || s.duration || "";
+
+        const card = document.createElement("article");
+        card.className = "service";
+        card.innerHTML = `
+          <div class="service-image-container">
+            <img src="${image}" alt="${name}" loading="lazy" />
+          </div>
+          <div class="service-content">
+            <h3>${name}</h3>
+            <p>${description}</p>
+            <p class="price">R${price} ${duration ? `• ${duration} min` : ""}</p>
+            ${
+              isAdmin
+                ? `<button class="btn secondary delete-btn" data-id="${id}">Delete</button>`
+                : `<button class="btn book-btn" data-id="${id}" data-service="${name}" data-price="${price}">Book Now</button>`
+            }
+          </div>
+        `;
+        servicesContainer.appendChild(card);
+      });
+
+      addButtonEvents();
+    } catch (err) {
+      console.error(err);
+      servicesContainer.innerHTML = "<p>Error loading services.</p>";
+    }
+  }
+
+  // ✅ Booking / Deleting button events
+  function addButtonEvents() {
+    document.querySelectorAll(".book-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!currentUser) {
+          alert("Please log in to book a service.");
+          window.location.href = "login.html";
+          return;
+        }
+        const serviceId = btn.dataset.id;
+        const serviceName = encodeURIComponent(btn.dataset.service);
+        const price = btn.dataset.price;
+        window.location.href = `bookings.html?id=${serviceId}&name=${serviceName}&price=${price}`;
+      });
+    });
+
+    document.querySelectorAll(".delete-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.dataset.id;
+        if (!confirm("Delete this service?")) return;
+        await remove(ref(db, `services/${id}`));
+        alert("Service deleted.");
+        loadServices();
+      });
+    });
+  }
+
+  // Initial navigation setup
+  updateNavigation();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,980 @@
+/* css/style.css */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #fffafc;
+  --pink: #e75480;
+  --deep: #9d4edd;
+  --card: #fff5f9;
+  --muted: #8b7d8b;
+  --accent: #c44569;
+  --gold: #d4af37;
+  --light-pink: #fce4ec;
+  --dark-text: #3a243b;
+  --gradient: linear-gradient(135deg, #e75480 0%, #9d4edd 100%);
+  --soft-shadow: 0 8px 30px rgba(0,0,0,0.08);
+  --hover-shadow: 0 12px 40px rgba(0,0,0,0.12);
+}
+
+* { 
+  box-sizing: border-box; 
+}
+
+body {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  background: var(--bg);
+  color: var(--dark-text);
+  line-height: 1.6;
+}
+
+/* Enhanced Header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 5%;
+  background: var(--gradient);
+  color: white;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.brand {
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  font-size: 24px;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand::before {
+  content: "✦";
+  color: var(--gold);
+  font-size: 28px;
+}
+
+.header nav {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.header nav a {
+  color: rgba(255,255,255,0.95);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 16px;
+  padding: 6px 0;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.header nav a::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--gold);
+  transition: width 0.3s ease;
+}
+
+.header nav a:hover {
+  color: white;
+}
+
+.header nav a:hover::after {
+  width: 100%;
+}
+
+/* Header button styles */
+.header .btn {
+  width: auto;
+  padding: 8px 16px;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Enhanced Container */
+.container {
+  max-width: 1200px;
+  margin: 32px auto;
+  padding: 20px;
+}
+
+/* Page Headings */
+.page-title {
+  color: var(--accent);
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  font-size: 2.5rem;
+  text-align: center;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.page-title::after {
+  content: '';
+  display: block;
+  width: 80px;
+  height: 3px;
+  background: var(--gradient);
+  margin: 12px auto;
+  border-radius: 2px;
+}
+
+/* Beautiful Cards */
+.card {
+  background: white;
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: var(--soft-shadow);
+  margin-bottom: 24px;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(255,255,255,0.8);
+  overflow: hidden;
+  position: relative;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--gradient);
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--hover-shadow);
+}
+
+/* Elegant Forms */
+.form {
+  max-width: 560px;
+  margin: 20px auto;
+  background: white;
+  padding: 32px;
+  border-radius: 20px;
+  box-shadow: var(--soft-shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.form::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: var(--gradient);
+}
+
+.form h1 {
+  color: var(--accent);
+  margin: 0 0 20px;
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  text-align: center;
+  font-size: 28px;
+}
+
+.input-group {
+  position: relative;
+  margin: 20px 0;
+}
+
+.input, select, textarea {
+  width: 100%;
+  padding: 16px 20px;
+  margin: 8px 0;
+  border-radius: 12px;
+  border: 2px solid #f0e6f5;
+  font-size: 16px;
+  font-family: "Poppins", sans-serif;
+  transition: all 0.3s ease;
+  background: #fcfafd;
+}
+
+.input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--pink);
+  background: white;
+  box-shadow: 0 0 0 3px rgba(231, 84, 128, 0.1);
+}
+
+.small { 
+  font-size: 14px; 
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* Enhanced Buttons */
+.btn {
+  width: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  border: none;
+  background: var(--gradient);
+  color: #fff;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(255,255,255,0.2);
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  transform: translate(-50%, -50%);
+}
+
+.btn:hover::after {
+  width: 300px;
+  height: 300px;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(231, 84, 128, 0.3);
+}
+
+.btn.secondary {
+  background: linear-gradient(135deg, #9d4edd 0%, #7b2cbf 100%);
+}
+
+/* Premium Services Grid - UPDATED FOR DYNAMIC IMAGES */
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-top: 20px;
+}
+
+.service {
+  background: white;
+  border-radius: 20px;
+  padding: 0;
+  text-align: center;
+  box-shadow: var(--soft-shadow);
+  transition: all 0.4s ease;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: fit-content;
+}
+
+.service::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--gradient);
+}
+
+.service:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--hover-shadow);
+}
+
+/* UPDATED: Dynamic image container that adapts to image size */
+.service-image-container {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  background: var(--light-pink);
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.service-image-container img {
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  object-fit: contain;
+  transition: transform 0.4s ease;
+  display: block;
+}
+
+.service:hover .service-image-container img {
+  transform: scale(1.05);
+}
+
+.service-content {
+  padding: 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.service h3 {
+  color: var(--accent);
+  margin: 12px 0 8px;
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  font-size: 20px;
+}
+
+.service p {
+  color: var(--muted);
+  font-size: 15px;
+  margin: 0 0 12px;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.service .price {
+  color: var(--pink);
+  font-weight: 700;
+  font-size: 22px;
+  display: block;
+  margin-top: 8px;
+}
+
+.service .btn {
+  margin-top: 12px;
+}
+
+/* Enhanced Booking Items */
+.booking {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 16px;
+  padding: 20px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: var(--soft-shadow);
+  transition: all 0.3s ease;
+  border-left: 4px solid var(--pink);
+}
+
+.booking:hover {
+  transform: translateX(5px);
+  box-shadow: var(--hover-shadow);
+}
+
+.booking .meta { 
+  flex: 1; 
+}
+
+.booking .meta p { 
+  margin: 4px 0; 
+  color: #555;
+}
+
+.booking .actions { 
+  min-width: 180px; 
+  display: flex; 
+  gap: 10px; 
+}
+
+/* Admin Enhancements */
+.admin-row { 
+  display: flex; 
+  align-items: center; 
+  justify-content: space-between; 
+  padding: 16px 20px; 
+  background: white; 
+  border-radius: 12px; 
+  margin-bottom: 12px;
+  box-shadow: var(--soft-shadow);
+  transition: all 0.3s ease;
+}
+
+.admin-row:hover {
+  transform: translateX(5px);
+  box-shadow: var(--hover-shadow);
+}
+
+.center { 
+  text-align: center; 
+}
+
+/* Improved Loader with vendor prefixes */
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 250, 252, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  /* Backdrop filter with vendor prefixes */
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.spinner {
+  width: 60px;
+  height: 60px;
+  border: 4px solid #f8e1ec;
+  border-top: 4px solid var(--pink);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  position: relative;
+}
+
+.spinner::after {
+  content: '✦';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--pink);
+  font-size: 18px;
+}
+
+/* Animation with vendor prefixes */
+@keyframes spin { 
+  to { transform: rotate(360deg); } 
+}
+
+/* Add vendor prefixes for older browsers */
+@-webkit-keyframes spin {
+  to { -webkit-transform: rotate(360deg); }
+}
+
+/* Elegant Toast */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--gradient);
+  color: white;
+  padding: 16px 32px;
+  border-radius: 50px;
+  animation: fadeInOut 3s forwards;
+  box-shadow: 0 8px 30px rgba(231, 84, 128, 0.3);
+  font-weight: 500;
+  z-index: 1001;
+}
+
+@keyframes fadeInOut {
+  0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+  10%, 90% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+}
+
+/* Vendor prefixes for toast animation */
+@-webkit-keyframes fadeInOut {
+  0% { opacity: 0; -webkit-transform: translateX(-50%) translateY(20px); }
+  10%, 90% { opacity: 1; -webkit-transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; -webkit-transform: translateX(-50%) translateY(20px); }
+}
+
+/* Additional decorative elements */
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  text-align: center;
+  margin: 40px 0 30px;
+  color: var(--accent);
+  position: relative;
+}
+
+.section-title::after {
+  content: '';
+  display: block;
+  width: 60px;
+  height: 3px;
+  background: var(--gradient);
+  margin: 12px auto;
+  border-radius: 2px;
+}
+
+/* CSS Grid fallbacks for older browsers */
+.service-grid {
+  display: -ms-grid;
+  display: grid;
+  -ms-grid-columns: (minmax(280px, 1fr))[auto-fit];
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+/* Flexbox fallback for very old browsers */
+@supports not (display: grid) {
+  .service-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .service {
+    flex: 0 0 calc(33.333% - 24px);
+    margin: 12px;
+  }
+}
+
+/* Responsive improvements */
+@media (max-width: 768px) {
+  .header {
+    padding: 12px 5%;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .header nav {
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .service-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  
+  /* Fallback for older mobile browsers */
+  @supports not (display: grid) {
+    .service-grid .service {
+      flex: 0 0 100%;
+    }
+  }
+  
+  .booking {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .booking .actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  
+  /* Adjust backdrop filter for mobile performance */
+  .loader-overlay {
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+  
+  /* Mobile image adjustments */
+  .service-image-container {
+    min-height: 180px;
+  }
+  
+  .service-image-container img {
+    max-height: 250px;
+  }
+  
+  .page-title {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 1rem;
+  }
+
+  .card, .booking-form {
+    padding: 1.5rem;
+  }
+
+  .service-image-container {
+    min-height: 160px;
+  }
+  
+  .service-image-container img {
+    max-height: 220px;
+  }
+  
+  .page-title {
+    font-size: 1.75rem;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  :root {
+    --soft-shadow: 0 0 0 1px #000;
+    --hover-shadow: 0 0 0 2px #000;
+  }
+  
+  .card, .form, .service, .booking {
+    border: 1px solid #000;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  .btn:hover,
+  .card:hover,
+  .service:hover,
+  .booking:hover,
+  .admin-row:hover {
+    transform: none;
+  }
+  
+  .service:hover .service-image-container img {
+    transform: none;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-y: scroll;
+}
+/* Admin Dashboard Specific Styles */
+.admin-container {
+  max-width: 800px;
+  margin: auto;
+  padding: 20px;
+}
+
+.admin-card {
+  padding: 20px;
+  border-radius: 10px;
+  background: #fff;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.admin-form input, 
+.admin-form textarea {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 10px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+.admin-btn {
+  padding: 10px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.admin-btn.secondary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.booking-card {
+  border: 1px solid #ccc;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.booking-card button {
+  margin-right: 5px;
+  padding: 5px 10px;
+}
+
+/* Chat Styles */
+.chat-popup {
+  display: none;
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  width: 400px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  padding: 10px;
+  z-index: 9999;
+}
+
+.chat-messages {
+  max-height: 250px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 8px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.chat-message { 
+  margin-bottom: 5px; 
+}
+
+.chat-message.self { 
+  text-align: right; 
+  color: var(--accent); 
+}
+
+.chat-message.other { 
+  text-align: left; 
+  color: #555; 
+}
+
+.image-preview {
+  display: none;
+  width: 100%;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.status-message {
+  text-align: center;
+  color: green;
+  display: none;
+  margin-top: 10px;
+}
+
+.admin-title {
+  text-align: center;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--dark-text);
+}
+
+/* Header button adjustments for admin */
+.header .admin-btn {
+  width: auto;
+  padding: 8px 16px;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Responsive adjustments for admin */
+@media (max-width: 768px) {
+  .admin-container {
+    padding: 1rem;
+  }
+  
+  .chat-popup {
+    width: 90%;
+    right: 5%;
+    bottom: 70px;
+  }
+  
+  .booking-card button {
+    display: block;
+    width: 100%;
+    margin-bottom: 5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .chat-popup {
+    width: 95%;
+    right: 2.5%;
+  }
+  
+  .admin-card {
+    padding: 15px;
+  }
+}
+/* Hero Section Styles */
+.hero-section {
+  text-align: center;
+  padding: 60px 20px;
+  background: linear-gradient(135deg, rgba(231, 84, 128, 0.05) 0%, rgba(157, 78, 221, 0.05) 100%);
+  border-radius: 20px;
+  margin: 40px auto;
+  max-width: 800px;
+}
+
+.hero-title {
+  color: var(--accent);
+  font-size: 2.5rem;
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  line-height: 1.2;
+}
+
+.hero-subtitle {
+  color: var(--muted);
+  font-size: 1.2rem;
+  margin-bottom: 2.5rem;
+  line-height: 1.6;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.hero-btn {
+  width: 150px;
+  min-width: 140px;
+}
+
+/* Responsive Hero Section */
+@media (max-width: 768px) {
+  .hero-section {
+    padding: 40px 20px;
+    margin: 20px auto;
+  }
+  
+  .hero-title {
+    font-size: 2rem;
+  }
+  
+  .hero-subtitle {
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+  }
+  
+  .hero-buttons {
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  
+  .hero-btn {
+    width: 200px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-section {
+    padding: 30px 15px;
+  }
+  
+  .hero-title {
+    font-size: 1.75rem;
+  }
+  
+  .hero-subtitle {
+    font-size: 1rem;
+  }
+}
+/* Error Message Styles */
+.error-message {
+  background: #fee;
+  color: #c33;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #fcc;
+  margin-bottom: 1rem;
+  text-align: center;
+  font-weight: 500;
+}
+
+.text-center {
+  text-align: center;
+}
+
+/* Disabled button styles */
+.btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.btn:disabled:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}/* Error Message Styles */
+.error-message {
+  background: #fee;
+  color: #c33;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #fcc;
+  margin-bottom: 1rem;
+  text-align: center;
+  font-weight: 500;
+  display: none;
+}
+
+.error-message.visible {
+  display: block;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.register-link {
+  margin-top: 1rem;
+  color: var(--muted);
+}
+
+.register-link a {
+  color: var(--pink);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.register-link a:hover {
+  text-decoration: underline;
+}
+
+/* Disabled button styles */
+.btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.btn:disabled:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Loading state for buttons */
+.btn-loading {
+  position: relative;
+  color: transparent;
+}
+
+.btn-loading::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  top: 50%;
+  left: 50%;
+  margin-left: -10px;
+  margin-top: -10px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+}

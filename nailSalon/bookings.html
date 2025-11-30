@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Appointment - GraceSalon</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+<script>
+  // Prevent homepage redirect when coming from other pages
+  sessionStorage.setItem('comingFromOtherPage', 'true');
+  
+  // Clear this flag after a short time
+  setTimeout(() => {
+    sessionStorage.removeItem('comingFromOtherPage');
+  }, 1000);
+</script>
+
+
+  <header class="header">
+    <div class="brand">GraceSalon</div>
+    <nav>
+      <a href="services.html">Services</a>
+      <a href="mybooking.html">My Bookings</a>
+      <button id="logout-btn" class="btn secondary">Logout</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2 style="color: var(--accent)">Book Your Appointment</h2>
+
+    <div id="service-info" class="card"></div>
+
+    <form id="booking-form" class="card" style="margin-top: 20px;">
+      <label for="technician">Select Technician:</label>
+      <select id="technician" name="technician" required title="Select a technician">
+        <option>Loading...</option>
+      </select>
+
+      <label for="date">Select Date:</label>
+      <input type="date" id="date" name="date" required min="" title="Select appointment date" />
+
+      <label for="time">Select Time:</label>
+      <input type="time" id="time" name="time" required title="Select appointment time" />
+
+      <button type="submit" class="btn primary">Confirm Booking</button>
+    </form>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getDatabase, ref, get, push, set } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDP6neGbllZQeCaY6jdZO4t6FkBNuoVm9s",
+      authDomain: "gracesalonfast.firebaseapp.com",
+      databaseURL: "https://gracesalonfast-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "gracesalonfast",
+      storageBucket: "gracesalonfast.firebasestorage.app",
+      messagingSenderId: "243236814609",
+      appId: "1:243236814609:web:541bf9b77341c44e1316b0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const serviceId = urlParams.get("id");
+    const serviceName = decodeURIComponent(urlParams.get("name") || "");
+    const price = urlParams.get("price");
+
+    const serviceInfoDiv = document.getElementById("service-info");
+    const techSelect = document.getElementById("technician");
+    const form = document.getElementById("booking-form");
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      signOut(auth).then(() => (window.location.href = "login.html"));
+    });
+
+    document.getElementById("date").min = new Date().toISOString().split("T")[0];
+    serviceInfoDiv.innerHTML = `<h3>${serviceName}</h3><p>Price: R${price}</p>`;
+
+    let currentUser;
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+      currentUser = user;
+      loadTechnicians();
+    });
+
+    async function loadTechnicians() {
+      try {
+        const snapshot = await get(ref(db, "technicians"));
+        techSelect.innerHTML = "";
+
+        if (!snapshot.exists()) {
+          techSelect.innerHTML = `<option>No technicians found</option>`;
+          return;
+        }
+
+        const techs = snapshot.val();
+        Object.entries(techs).forEach(([id, t]) => {
+          const name = t.Name || t.name || "Technician";
+          const opt = document.createElement("option");
+          opt.value = id;
+          opt.textContent = name;
+          techSelect.appendChild(opt);
+        });
+      } catch (e) {
+        console.error("Error loading technicians", e);
+      }
+    }
+
+  form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const techId = techSelect.value;
+  const techName = techSelect.options[techSelect.selectedIndex].text;
+  const date = document.getElementById("date").value;
+  const time = document.getElementById("time").value;
+
+  if (!techId || !date || !time) {
+    alert("Please fill all fields");
+    return;
+  }
+
+  const appointmentDate = new Date(`${date}T${time}`);
+  const formattedDate = appointmentDate.toLocaleString("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+
+  //  Get user display name from database fallback
+  let customerName = currentUser.displayName || "Customer";
+  try {
+    const userSnap = await get(ref(db, `users/${currentUser.uid}/name`));
+    if (userSnap.exists()) customerName = userSnap.val();
+  } catch (err) {
+    console.warn("Could not fetch name:", err);
+  }
+
+  const bookingData = {
+    AppointmentDate: appointmentDate.toISOString(),
+    CreatedAt: new Date().toISOString(),
+    CustomerName: customerName,
+    FormattedDate: formattedDate,
+    ServiceId: serviceId,
+    ServiceName: serviceName,
+    Status: "Pending",
+    TechnicianDisplay: techName,
+    TechnicianId: techId,
+    TechnicianName: techName,
+    UserId: currentUser.uid,
+  };
+
+  try {
+    const bookingRef = ref(db, "bookings");
+    const newBooking = push(bookingRef);
+    await set(newBooking, bookingData);
+    alert("Booking confirmed!");
+    window.location.href = "mybooking.html";
+  } catch (error) {
+    alert("Booking failed: " + error.message);
+  }
+});
+
+  </script>
+</body>
+</html>

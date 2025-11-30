@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>GraceSalon - Register</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    /* Additional validation styles - keeping original design intact */
+    .validation-message {
+      font-size: 0.8rem;
+      margin-top: 0.25rem;
+      display: none;
+    }
+    
+    .validation-message.valid {
+      color: #4CAF50;
+      display: block;
+    }
+    
+    .validation-message.invalid {
+      color: #f44336;
+      display: block;
+    }
+    
+    .input.valid {
+      border-color: #4CAF50;
+    }
+    
+    .input.invalid {
+      border-color: #f44336;
+    }
+    
+    .password-strength {
+      margin-top: 0.5rem;
+      height: 4px;
+      border-radius: 2px;
+      background-color: #eee;
+      overflow: hidden;
+    }
+    
+    .password-strength-bar {
+      height: 100%;
+      width: 0;
+      transition: width 0.3s, background-color 0.3s;
+    }
+    
+    .password-strength.weak .password-strength-bar {
+      width: 33%;
+      background-color: #f44336;
+    }
+    
+    .password-strength.medium .password-strength-bar {
+      width: 66%;
+      background-color: #ff9800;
+    }
+    
+    .password-strength.strong .password-strength-bar {
+      width: 100%;
+      background-color: #4CAF50;
+    }
+    
+    .error-message, .success-message {
+      padding: 0.75rem;
+      border-radius: 4px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    
+    .error-message.visible, .success-message.visible {
+      display: block;
+    }
+    
+    .error-message {
+      background-color: #ffebee;
+      color: #c62828;
+      border: 1px solid #ffcdd2;
+    }
+    
+    .success-message {
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #c8e6c9;
+    }
+  </style>
+</head>
+<body>
+
+  <script>
+  // Prevent homepage redirect when coming from other pages
+  sessionStorage.setItem('comingFromOtherPage', 'true');
+  
+  // Clear this flag after a short time
+  setTimeout(() => {
+    sessionStorage.removeItem('comingFromOtherPage');
+  }, 1000);
+</script>
+
+  <header class="header">
+    <div class="brand">GraceSalon</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="login.html">Login</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="form">
+      <h1>Create Account</h1>
+      
+      <div id="error-message" class="error-message"></div>
+      <div id="success-message" class="success-message"></div>
+      
+      <form id="register-form">
+        <input id="name" class="input" type="text" placeholder="Full name" required />
+        <div id="name-validation" class="validation-message"></div>
+        
+        <input id="email" class="input" type="email" placeholder="Email" required />
+        <div id="email-validation" class="validation-message"></div>
+        
+        <div class="password-container">
+          <input id="password" class="input" type="password" placeholder="Password" required />
+          <span class="toggle-password" onclick="togglePassword('password')">👁️</span>
+        </div>
+        <div id="password-validation" class="validation-message"></div>
+        <div id="password-strength" class="password-strength">
+          <div class="password-strength-bar"></div>
+        </div>
+        
+        <div class="password-container">
+          <input id="confirm-password" class="input" type="password" placeholder="Confirm Password" required />
+          <span class="toggle-password" onclick="togglePassword('confirm-password')">👁️</span>
+        </div>
+        <div id="confirm-password-validation" class="validation-message"></div>
+        
+        <button type="submit" class="btn" id="register-btn">Register</button>
+      </form>
+      <p class="small-note">
+        <!--Are you an admin? <a href="admin-management.html">Register admin</a>-->
+      </p>
+    </section>
+  </main>
+
+  <!-- Firebase + Registration Script -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+    //  Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyDP6neGbllZQeCaY6jdZO4t6FkBNuoVm9s",
+      authDomain: "gracesalonfast.firebaseapp.com",
+      databaseURL: "https://gracesalonfast-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "gracesalonfast",
+      storageBucket: "gracesalonfast.firebasestorage.app",
+      messagingSenderId: "243236814609",
+      appId: "1:243236814609:web:541bf9b77341c44e1316b0"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // DOM Elements
+    const registerForm = document.getElementById("register-form");
+    const nameInput = document.getElementById("name");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const confirmPasswordInput = document.getElementById("confirm-password");
+    const registerBtn = document.getElementById("register-btn");
+    const errorMessage = document.getElementById("error-message");
+    const successMessage = document.getElementById("success-message");
+    const nameValidation = document.getElementById("name-validation");
+    const emailValidation = document.getElementById("email-validation");
+    const passwordValidation = document.getElementById("password-validation");
+    const confirmPasswordValidation = document.getElementById("confirm-password-validation");
+    const passwordStrength = document.getElementById("password-strength");
+
+    // Name validation
+    function validateName(name) {
+      if (name.length < 2) {
+        return {
+          isValid: false,
+          message: "Name must be at least 2 characters long"
+        };
+      }
+      
+      if (!/^[a-zA-Z\s]+$/.test(name)) {
+        return {
+          isValid: false,
+          message: "Name can only contain letters and spaces"
+        };
+      }
+      
+      return {
+        isValid: true,
+        message: "Name is valid"
+      };
+    }
+
+    // Email validation
+    function validateEmail(email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      
+      if (!emailRegex.test(email)) {
+        return {
+          isValid: false,
+          message: "Please enter a valid email address"
+        };
+      }
+      
+      return {
+        isValid: true,
+        message: "Email is valid"
+      };
+    }
+
+    // Password strength validation
+    function validatePassword(password) {
+      const minLength = 8;
+      const hasUpperCase = /[A-Z]/.test(password);
+      const hasLowerCase = /[a-z]/.test(password);
+      const hasNumbers = /\d/.test(password);
+      const hasSpecialChar = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+      
+      let strength = 0;
+      let message = '';
+      
+      if (password.length >= minLength) strength++;
+      if (hasUpperCase) strength++;
+      if (hasLowerCase) strength++;
+      if (hasNumbers) strength++;
+      if (hasSpecialChar) strength++;
+      
+      // Update password strength indicator
+      passwordStrength.className = 'password-strength';
+      if (strength > 0) {
+        if (strength <= 2) {
+          passwordStrength.classList.add('weak');
+          message = 'Password is weak';
+        } else if (strength <= 4) {
+          passwordStrength.classList.add('medium');
+          message = 'Password is medium';
+        } else {
+          passwordStrength.classList.add('strong');
+          message = 'Password is strong';
+        }
+      }
+      
+      return {
+        isValid: strength >= 3, // Require at least medium strength
+        message: message
+      };
+    }
+
+    // Confirm password validation
+    function validateConfirmPassword(password, confirmPassword) {
+      if (password !== confirmPassword) {
+        return {
+          isValid: false,
+          message: "Passwords do not match"
+        };
+      }
+      
+      return {
+        isValid: true,
+        message: "Passwords match"
+      };
+    }
+
+    // Real-time validation
+    nameInput.addEventListener("input", () => {
+      const name = nameInput.value.trim();
+      
+      if (name === "") {
+        nameInput.classList.remove("valid", "invalid");
+        nameValidation.textContent = "";
+        nameValidation.className = "validation-message";
+        return;
+      }
+      
+      const nameValidationResult = validateName(name);
+      
+      if (nameValidationResult.isValid) {
+        nameInput.classList.remove("invalid");
+        nameInput.classList.add("valid");
+        nameValidation.textContent = nameValidationResult.message;
+        nameValidation.className = "validation-message valid";
+      } else {
+        nameInput.classList.remove("valid");
+        nameInput.classList.add("invalid");
+        nameValidation.textContent = nameValidationResult.message;
+        nameValidation.className = "validation-message invalid";
+      }
+    });
+
+    emailInput.addEventListener("input", () => {
+      const email = emailInput.value.trim();
+      
+      if (email === "") {
+        emailInput.classList.remove("valid", "invalid");
+        emailValidation.textContent = "";
+        emailValidation.className = "validation-message";
+        return;
+      }
+      
+      const emailValidationResult = validateEmail(email);
+      
+      if (emailValidationResult.isValid) {
+        emailInput.classList.remove("invalid");
+        emailInput.classList.add("valid");
+        emailValidation.textContent = emailValidationResult.message;
+        emailValidation.className = "validation-message valid";
+      } else {
+        emailInput.classList.remove("valid");
+        emailInput.classList.add("invalid");
+        emailValidation.textContent = emailValidationResult.message;
+        emailValidation.className = "validation-message invalid";
+      }
+    });
+
+    passwordInput.addEventListener("input", () => {
+      const password = passwordInput.value;
+      
+      if (password === "") {
+        passwordInput.classList.remove("valid", "invalid");
+        passwordValidation.textContent = "";
+        passwordValidation.className = "validation-message";
+        passwordStrength.className = "password-strength";
+        return;
+      }
+      
+      const passwordValidationResult = validatePassword(password);
+      
+      if (passwordValidationResult.isValid) {
+        passwordInput.classList.remove("invalid");
+        passwordInput.classList.add("valid");
+        passwordValidation.textContent = passwordValidationResult.message;
+        passwordValidation.className = "validation-message valid";
+      } else {
+        passwordInput.classList.remove("valid");
+        passwordInput.classList.add("invalid");
+        passwordValidation.textContent = "Password must be at least 8 characters with uppercase, lowercase, number, and special character";
+        passwordValidation.className = "validation-message invalid";
+      }
+      
+      // Also validate confirm password when password changes
+      const confirmPassword = confirmPasswordInput.value;
+      if (confirmPassword) {
+        const confirmValidationResult = validateConfirmPassword(password, confirmPassword);
+        
+        if (confirmValidationResult.isValid) {
+          confirmPasswordInput.classList.remove("invalid");
+          confirmPasswordInput.classList.add("valid");
+          confirmPasswordValidation.textContent = confirmValidationResult.message;
+          confirmPasswordValidation.className = "validation-message valid";
+        } else {
+          confirmPasswordInput.classList.remove("valid");
+          confirmPasswordInput.classList.add("invalid");
+          confirmPasswordValidation.textContent = confirmValidationResult.message;
+          confirmPasswordValidation.className = "validation-message invalid";
+        }
+      }
+    });
+
+    confirmPasswordInput.addEventListener("input", () => {
+      const password = passwordInput.value;
+      const confirmPassword = confirmPasswordInput.value;
+      
+      if (confirmPassword === "") {
+        confirmPasswordInput.classList.remove("valid", "invalid");
+        confirmPasswordValidation.textContent = "";
+        confirmPasswordValidation.className = "validation-message";
+        return;
+      }
+      
+      const confirmValidationResult = validateConfirmPassword(password, confirmPassword);
+      
+      if (confirmValidationResult.isValid) {
+        confirmPasswordInput.classList.remove("invalid");
+        confirmPasswordInput.classList.add("valid");
+        confirmPasswordValidation.textContent = confirmValidationResult.message;
+        confirmPasswordValidation.className = "validation-message valid";
+      } else {
+        confirmPasswordInput.classList.remove("valid");
+        confirmPasswordInput.classList.add("invalid");
+        confirmPasswordValidation.textContent = confirmValidationResult.message;
+        confirmPasswordValidation.className = "validation-message invalid";
+      }
+    });
+
+    // Function to show error message
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorMessage.classList.add("visible");
+      successMessage.classList.remove("visible");
+    }
+
+    // Function to show success message
+    function showSuccess(message) {
+      successMessage.textContent = message;
+      successMessage.classList.add("visible");
+      errorMessage.classList.remove("visible");
+    }
+
+    // Function to hide messages
+    function hideMessages() {
+      errorMessage.classList.remove("visible");
+      successMessage.classList.remove("visible");
+    }
+
+    // Handle form submission
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      const confirmPassword = confirmPasswordInput.value;
+
+      // Validation before submission
+      if (!name || !email || !password || !confirmPassword) {
+        showError("Please fill in all fields.");
+        return;
+      }
+
+      const nameValidationResult = validateName(name);
+      if (!nameValidationResult.isValid) {
+        showError(nameValidationResult.message);
+        nameInput.focus();
+        return;
+      }
+
+      const emailValidationResult = validateEmail(email);
+      if (!emailValidationResult.isValid) {
+        showError(emailValidationResult.message);
+        emailInput.focus();
+        return;
+      }
+
+      const passwordValidationResult = validatePassword(password);
+      if (!passwordValidationResult.isValid) {
+        showError("Password must be at least 8 characters with uppercase, lowercase, number, and special character.");
+        passwordInput.focus();
+        return;
+      }
+
+      const confirmValidationResult = validateConfirmPassword(password, confirmPassword);
+      if (!confirmValidationResult.isValid) {
+        showError(confirmValidationResult.message);
+        confirmPasswordInput.focus();
+        return;
+      }
+
+      try {
+        // Disable button and show loading state
+        registerBtn.disabled = true;
+        registerBtn.textContent = "Creating Account...";
+
+        // Create user in Firebase
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+
+        // Update display name
+        await updateProfile(user, { displayName: name });
+
+        showSuccess("Registration successful! Redirecting to login...");
+        
+        // Redirect to login page after successful registration
+        setTimeout(() => {
+          window.location.href = "login.html";
+        }, 2000);
+      } catch (error) {
+        console.error("Registration error:", error);
+        
+        // Handle different Firebase auth errors
+        switch (error.code) {
+          case "auth/email-already-in-use":
+            showError("This email is already registered. Please use a different email or login.");
+            break;
+          case "auth/invalid-email":
+            showError("Invalid email format. Please check your email address.");
+            break;
+          case "auth/operation-not-allowed":
+            showError("Email/password accounts are not enabled. Please contact support.");
+            break;
+          case "auth/weak-password":
+            showError("Password is too weak. Please use a stronger password.");
+            break;
+          case "auth/network-request-failed":
+            showError("Network error. Please check your internet connection.");
+            break;
+          default:
+            showError("Registration failed. Please try again.");
+        }
+        
+        // Re-enable button
+        registerBtn.disabled = false;
+        registerBtn.textContent = "Register";
+      }
+    });
+
+    // Clear error when user starts typing
+    nameInput.addEventListener("input", hideMessages);
+    emailInput.addEventListener("input", hideMessages);
+    passwordInput.addEventListener("input", hideMessages);
+    confirmPasswordInput.addEventListener("input", hideMessages);
+
+    // Toggle password visibility
+    window.togglePassword = function(fieldId) {
+      const passwordField = document.getElementById(fieldId);
+      const toggleIcon = passwordField.nextElementSibling;
+      
+      if (passwordField.type === "password") {
+        passwordField.type = "text";
+        toggleIcon.textContent = "";
+      } else {
+        passwordField.type = "password";
+        toggleIcon.textContent = "👁️";
+      }
+    };
+  </script>
+
+  <style>
+    .password-container {
+      position: relative;
+      width: 100%;
+    }
+    
+    .password-container .input {
+      width: 100%;
+      padding-right: 40px;
+      box-sizing: border-box;
+    }
+    
+    .toggle-password {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      /* Fixed user-select with vendor prefixes */
+      -webkit-user-select: none; /* Safari 3+, Safari on iOS 3+ */
+      -moz-user-select: none;    /* Firefox 2+ */
+      -ms-user-select: none;     /* IE 10+ */
+      user-select: none;         /* Standard syntax */
+      font-size: 16px;
+    }
+  </style>
+</body>
+</html>
